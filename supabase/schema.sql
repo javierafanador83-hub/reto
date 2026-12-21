@@ -16,6 +16,7 @@
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+SET search_path TO public, extensions;
 
 -- ----------------------------------------------------------------------------
 -- 1. ESQUEMA PRIVADO DE SEGURIDAD (inaccesible por API pública / PostgREST)
@@ -149,7 +150,7 @@ BEGIN
     RAISE EXCEPTION 'La contraseña debe incluir al menos un número.';
   END IF;
   IF p_password !~ '[^A-Za-z0-9[:space:]]' THEN
-    RAISE EXCEPTION 'La contraseña debe incluir al menos un carácter especial (ej. !@#$%&*_-).';
+    RAISE EXCEPTION USING MESSAGE = 'La contraseña debe incluir al menos un carácter especial (ej. !@#$%&*_-).';
   END IF;
 END;
 $$;
@@ -165,7 +166,7 @@ DECLARE
   v_prehash TEXT;
 BEGIN
   v_pepper := private_security.get_pepper();
-  v_prehash := encode(hmac(p_password::bytea, v_pepper::bytea, 'sha256'), 'hex');
+  v_prehash := encode(hmac(convert_to(p_password, 'UTF8'), convert_to(v_pepper, 'UTF8'), 'sha256'), 'hex');
   RETURN crypt(v_prehash, gen_salt('bf', 12));
 END;
 $$;
@@ -184,7 +185,7 @@ BEGIN
     RETURN FALSE;
   END IF;
   v_pepper := private_security.get_pepper();
-  v_prehash := encode(hmac(p_password::bytea, v_pepper::bytea, 'sha256'), 'hex');
+  v_prehash := encode(hmac(convert_to(p_password, 'UTF8'), convert_to(v_pepper, 'UTF8'), 'sha256'), 'hex');
   RETURN crypt(v_prehash, p_stored_hash) = p_stored_hash;
 END;
 $$;
@@ -195,7 +196,7 @@ LANGUAGE SQL
 IMMUTABLE
 SET search_path = private_security, public, extensions
 AS $$
-  SELECT encode(digest(p_token::bytea, 'sha256'), 'hex');
+  SELECT encode(digest(convert_to(p_token, 'UTF8'), 'sha256'), 'hex');
 $$;
 
 CREATE OR REPLACE FUNCTION private_security.require_session_user(p_token TEXT)
@@ -335,10 +336,10 @@ BEGIN
     v_headline := 'ROUND 2027 INICIADO · MARCADOR 0 - 0';
     v_sub := 'El primero en registrar un ingreso extra fuera del 9-5 toma la corona.';
   ELSIF v_diff > 0 THEN
-    v_headline := format('VAS GANANDO POR %s%s', v_duel.currency_symbol, to_char(ABS(v_diff), 'FM999,999,990.##'));
+    v_headline := format('VAS GANANDO POR %s%s', v_duel.currency_symbol, trim(trailing '.' from trim(trailing '0' from to_char(ABS(v_diff), 'FM999,999,990.00'))));
     v_sub := 'No bajes el ritmo: cada domingo tu compañero buscará remontarte.';
   ELSIF v_diff < 0 THEN
-    v_headline := format('ESTÁS A %s%s DE EMPATAR', v_duel.currency_symbol, to_char(ABS(v_diff), 'FM999,999,990.##'));
+    v_headline := format('ESTÁS A %s%s DE EMPATAR', v_duel.currency_symbol, trim(trailing '.' from trim(trailing '0' from to_char(ABS(v_diff), 'FM999,999,990.00'))));
     v_sub := 'Aunque vayas 2.º, igual estás ganando dinero extra y experiencia real. ¡A remontar!';
   ELSE
     v_headline := 'EMPATE TÉCNICO EN LA ARENA';
