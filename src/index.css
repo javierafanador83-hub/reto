@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    background-color: #050505;
+    color: #ffffff;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.noir-grid {
+  background-color: #050505;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.noir-card {
+  background: rgba(12, 12, 14, 0.92);
+  border: 1px solid #222226;
+}
+
+.cyan-bar {
+  background: linear-gradient(90deg, #0284c7 0%, #00f0ff 100%);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+}
+
+.magenta-bar {
+  background: linear-gradient(90deg, #ff2e63 0%, #be123c 100%);
+  box-shadow: 0 0 22px rgba(255, 46, 99, 0.45);
+}
+
+.clash-transition {
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vsPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.65), 0 0 32px rgba(0, 240, 255, 0.35);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.09);
+    box-shadow: 0 0 26px rgba(255, 255, 255, 0.9), 0 0 42px rgba(255, 46, 99, 0.45);
+  }
+}
+
+.vs-emblem {
+  animation: vsPulse 2.2s ease-in-out infinite;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0c;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}

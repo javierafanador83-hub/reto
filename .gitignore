@@ -1,0 +1,20 @@
+# Dependencias y builds
+node_modules/
+dist/
+
+# Secretos y variables de entorno (NUNCA subir a GitHub)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Bases de datos locales, pepper local y logs
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/.pepper
+*.log
+
+# Archivos del sistema / editores
+.DS_Store
+Thumbs.db
